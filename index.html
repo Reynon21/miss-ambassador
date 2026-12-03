@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b16">
+<title>MISS AMBASSADOR — Pageant Scoring</title>
+<style>
+:root{--bg:#f3f4f6;--line:#d5d9df;--text:#20242a;--muted:#626b76;--accent:#29384b;--green:#176b45;--red:#a52b38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Arial,Helvetica,sans-serif}
+header{padding:18px clamp(12px,3vw,32px);background:#fff;border-bottom:2px solid var(--accent)}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:2px solid var(--accent);display:grid;place-items:center;font-weight:800;font-size:18px;background:#f1f3f6;color:var(--accent)}
+h1{font-size:clamp(20px,3vw,27px);margin:0;letter-spacing:.04em}header p{margin:2px 0 0;color:var(--muted);font-size:12px}main{max-width:1500px;margin:auto;padding:18px clamp(10px,2vw,24px) 48px}
+.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:3px;padding:14px;box-shadow:none}.stats{margin-bottom:14px}.stats table{margin:0}.stats td{text-align:center;width:25%;padding:12px 6px}.stats strong{display:block;font-size:22px}
+.tabs{display:flex;gap:0;overflow:auto;margin:14px 0;border-bottom:2px solid var(--accent)}.tab,button{border:1px solid var(--line);border-radius:2px;padding:9px 13px;color:var(--text);background:#f7f8fa;font-weight:700;cursor:pointer}.tab{border-bottom:0;margin-right:3px}.tab.active,button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:hover{filter:brightness(.96)}button.secondary{background:#eef1f4;color:#26313d}button.danger{background:#fff;color:var(--red);border-color:#d9aab0}button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px}.panel h2{font-size:17px;margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}.panel h3{font-size:14px;margin:16px 0 7px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+input,select{width:100%;border:1px solid #bfc6cf;background:#fff;color:var(--text);border-radius:2px;padding:8px;font:inherit;min-width:0}input[type=number]{font-variant-numeric:tabular-nums}input[type=file]{padding:7px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fit{flex:0 0 auto}
+.hint{font-size:12px;color:var(--muted)}.notice{border:1px solid #c9ced5;background:#f5f6f8;color:#3e4854;border-radius:2px;padding:9px 11px;font-size:12px;margin:10px 0}.preview{width:100%;max-height:300px;object-fit:contain;background:#f3f4f6;border:1px solid var(--line);margin-top:9px;display:none}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.actions button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}th,td{text-align:left;padding:9px 8px;border:1px solid var(--line);vertical-align:middle}th{background:#e9edf2;color:#26313d;font-weight:700;white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:2px}
+.status{display:inline-block;padding:2px 6px;border:1px solid #cbd1d8;border-radius:2px;font-size:11px;background:#f4f5f7;color:#424b56}.status.done{background:#e8f3ed;color:var(--green);border-color:#b7d5c4}.top-three{margin-top:12px}.judge-panels{display:block;margin-top:10px}.judge-card{border:0;padding:0;background:transparent;margin:0 0 14px}.judge-card h3{margin:0;padding:8px;background:#e9edf2;color:#26313d;border:1px solid var(--line);border-bottom:0}.judge-card table{border:1px solid var(--line)}.hidden{display:none!important}.section{margin-top:14px}.search{max-width:360px}footer{color:var(--muted);text-align:center;font-size:11px;padding:22px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}@media(max-width:560px){.panel{padding:10px}.stats td{padding:8px 3px}.stats strong{font-size:18px}.tab{padding:8px 9px}th,td{padding:7px 6px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="miss-ambassador-logo.jpg" alt="Miss Ambassador logo" style="width:58px;height:58px;object-fit:cover;border-radius:14px;border:1px solid #d6a64c"><div><h1>MISS AMBASSADOR</h1><p>PAGEANT SCORING & CANDIDATE PHOTO SYSTEM</p></div></div></header>
+<main>
+<div class="stats panel"><table><thead><tr><th>Countries Loaded</th><th>Judge Submissions</th><th>Completed Candidates</th><th>Saved Candidates</th></tr></thead><tbody><tr><td><strong id="sCountries">51</strong></td><td><strong id="sSubs">0</strong></td><td><strong id="sDone">0</strong></td><td><strong id="sSaved">0</strong></td></tr></tbody></table></div>
+<div class="tabs">
+ <button class="tab active" data-tab="scoring">Scoring & Scanner</button>
+ <button class="tab" data-tab="ranking">Live Ranking</button>
+ <button class="tab" data-tab="records">Saved Records</button>
+</div>
+<section id="scoring" class="tabpage">
+<div class="grid">
+ <div class="panel">
+  <h2>01 · Candidate photo scanner</h2>
+  <label for="country">Country / candidate record</label>
+  <select id="country"></select>
+  <label for="candidateName">Candidate name (verify or edit OCR result)</label>
+  <input id="candidateName" placeholder="Candidate name">
+  <div class="row">
+   <div><label for="photoFile">Upload candidate photo</label><input id="photoFile" type="file" accept="image/*"></div>
+  </div>
+  <img id="preview" class="preview" alt="Candidate photo preview">
+  <div class="actions">
+    <button id="viewPhoto" class="primary">VIEW PHOTO</button>
+    <button id="left" class="secondary">↶ ROTATE LEFT</button>
+    <button id="right" class="secondary">ROTATE RIGHT ↷</button>
+   </div>
+   <p id="photoStatus" class="hint">Upload a photo to preview and save it automatically.</p>
+  <div class="notice">Privacy & storage: photos and scores are saved in this browser on this device (IndexedDB/local storage). They are not automatically synced to other devices. Keep a CSV backup.</div>
+ </div>
+ <div class="panel">
+  <h2>02 · Seven Judges — Individual Scorecards</h2>
+  <div class="notice">Photo upload fills a provisional estimate in the criteria fields. It is only a rough image-quality-based draft—not AI judging—and is not counted in rankings until a judge edits a score. Stage presence/confidence cannot be assessed from a still photo.</div>
+  <label for="scoreCandidate">Candidate being scored</label><select id="scoreCandidate"></select>
+  <p class="hint" id="autoStatus">Review the provisional estimates, then edit scores to submit a judge scorecard. Estimates alone do not count in rankings.</p>
+   <div class="notice">Candidate average: <strong id="candidateResult">—</strong> · Total score: <strong id="candidateTotal">—</strong></div>
+  <div id="judgePanels" class="judge-panels"></div>
+  <p class="hint">Each judge has a separate scorecard. Photo estimates count as a provisional ranking until judges submit. Editing a scorecard saves it as a judge submission. Photo estimates are not official scores.</p>
+ </div>
+</div>
+<div class="panel section">
+ <h2>Seven-Judge Panel</h2>
+ <div class="tablewrap"><table><thead><tr><th>Judge</th><th>Role</th></tr></thead><tbody id="judgeList"></tbody></table></div>
+ <h3>Official criteria and weights</h3>
+ <div class="tablewrap"><table><thead><tr><th>Criterion</th><th class="num">Weight</th></tr></thead><tbody id="criteriaList"></tbody></table></div>
+</div>
+</section>
+<section id="ranking" class="tabpage hidden">
+ <div class="panel">
+  <div class="row"><div><h2>Live overall ranking</h2><p class="hint">Rankings update automatically. Official Score is the sum of submitted weighted judge scores (maximum 700); Average is the mean judge score (maximum 100). Provisional photo estimates are clearly labeled and are not official judging.</p></div><input id="rankSearch" class="search" placeholder="Search country or candidate"></div>
+  <div id="topThree" class="top-three section"></div><p id="rankCount" class="hint"></p><div class="tablewrap section"><table><thead><tr><th>Rank</th><th>Country</th><th>Candidate</th><th>Judges</th><th class="num">Score / 700</th><th class="num">Average / 100</th><th>Status</th><th>Action</th></tr></thead><tbody id="rankingRows"></tbody></table></div>
+ </div>
+</section>
+<section id="records" class="tabpage hidden">
+ <div class="panel">
+  <div class="row"><div><h2>Saved records</h2><p class="hint">Country, Candidate, Score, and Average are saved automatically on this device. Download a CSV copy anytime.</p></div><button id="csv" class="primary fit">DOWNLOAD CSV</button></div>
+  <div class="tablewrap section"><table><thead><tr><th>Country</th><th>Candidate</th><th class="num">Score / 700</th><th class="num">Average / 100</th><th>Judge submissions</th><th>Photo</th><th>Action</th></tr></thead><tbody id="recordRows"></tbody></table></div>
+
+ </div>
+</section>
+</main>
+<dialog id="photoDialog" style="max-width:min(96vw,900px);max-height:95vh;background:#17111e;color:#f7f0fa;border:1px solid #3a2b46;border-radius:16px;padding:14px">
+  <div class="row"><strong style="flex:1">Candidate Photo Preview</strong><button id="closePhoto" class="secondary fit">CLOSE</button></div>
+  <img id="fullPhoto" alt="Full candidate photo" style="display:block;max-width:100%;max-height:78vh;object-fit:contain;margin:12px auto">
+ </dialog>
+ <canvas id="canvas" hidden></canvas>
+ <footer>MISS AMBASSADOR · Seven Separate Judges · Automatic Scoring & Saved Records</footer>
+
+<script>
+const COUNTRIES = ["Albania","Angola","Armenia","Belgium","Belize","Bolivia","Brazil","Cambodia","Chile","China","Côte d'Ivoire","Costa Rica","Czech Republic","Denmark","Dominican Republic","Ecuador","Egypt","El Salvador","France","Ghana","Guyana","India","Indonesia","Ireland","Israel","Kazakhstan","Laos","Lebanon","Malaysia","Montenegro","Myanmar","Nepal","Nicaragua","Nigeria","Norway","Pakistan","Palestine","Panama","Paraguay","Peru","Poland","Portugal","Puerto Rico","Romania","South Africa","Switzerland","Tanzania","Trinidad and Tobago","United States","Venezuela","Zimbabwe"];
+const JUDGES=["Henrik Lindqvist","Amina Diallo","Mateo Santoro","Mei-Ling Zhou","Claire Beaumont","David Okafor","Clarissa Villanueva-Reyes"];
+const CRITERIA=[["Elegance and Grace",30],["Gown Design and Beauty",25],["Facial Presentation and Expression",20],["Styling and Overall Fit",15],["Stage Presence and Confidence",10]];
+const KEY="gownvision_v5";
+let db={records:{}};let currentPhoto=null,rotation=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))||{records:{}}}catch(e){db={records:{}}}db.records ||= {};let cleaned=false;Object.values(db.records).forEach(r=>{r.scores ||= {};Object.keys(r.scores).forEach(j=>{const vals=r.scores[j];if(Array.isArray(vals)&&vals.length===5&&vals.every(v=>Number(v)===0)){delete r.scores[j];cleaned=true;}});});COUNTRIES.forEach(c=>db.records[c] ||= {country:c,name:"",scores:{},photoKey:null});if(cleaned)localStorage.setItem(KEY,JSON.stringify(db));}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll();}
+function idb(){return new Promise((resolve,reject)=>{const req=indexedDB.open("GownVisionPhotos",1);req.onupgradeneeded=()=>req.result.createObjectStore("photos");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function putPhoto(key,blob){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction("photos","readwrite");tx.objectStore("photos").put(blob,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
+async function getPhoto(key){if(!key)return null;const d=await idb();return new Promise((res,rej)=>{const r=d.transaction("photos").objectStore("photos").get(key);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error);});}
+async function deletePhoto(key){if(!key)return;const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction("photos","readwrite");tx.objectStore("photos").delete(key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
+function rec(){return db.records[$("country").value];}
+function scoreOf(s){return CRITERIA.reduce((sum,c,i)=>sum+(Number(s?.[i]||0)*c[1]/100),0);}
+function judgeCount(r){return Object.keys(r.scores||{}).length;}
+function submittedAverage(r){const vals=Object.values(r.scores||{}).map(scoreOf);return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;}
+function avg(r){const actual=submittedAverage(r);return actual!==null?actual:(Array.isArray(r.photoEstimate)?scoreOf(r.photoEstimate):null);}
+function total(r){const actual=Object.values(r.scores||{}).map(scoreOf);if(actual.length)return actual.reduce((sum,v)=>sum+v,0);return Array.isArray(r.photoEstimate)?scoreOf(r.photoEstimate)*7:null;}
+function renderAll(){const all=Object.values(db.records),subs=all.reduce((n,r)=>n+Object.keys(r.scores||{}).length,0),done=all.filter(r=>Object.keys(r.scores||{}).length===7).length,saved=all.filter(r=>r.name||Object.keys(r.scores||{}).length||r.photoKey).length;
+$("sCountries").textContent=COUNTRIES.length;$("sSubs").textContent=subs;$("sDone").textContent=done;$("sSaved").textContent=saved;
+renderRanking();renderRecords();renderCandidateAverage();}
+function renderRanking(){
+ const q=($("rankSearch")?.value||"").toLowerCase();
+ const all=Object.values(db.records);
+ const ranked=all.filter(r=>avg(r)!==null && (r.country+" "+r.name).toLowerCase().includes(q))
+  .sort((a,b)=>(avg(b)??-1)-(avg(a)??-1));
+ let rank=0,last=null,htmlRows="";
+ ranked.forEach((r,i)=>{
+  const a=avg(r),n=judgeCount(r),provisional=n===0&&Array.isArray(r.photoEstimate);
+  if(last===null||Math.abs(a-last)>0.000001)rank=i+1;
+  last=a;
+  htmlRows+=`<tr><td><b>${rank}</b></td><td>${esc(r.country)}</td><td><b>${esc(r.name||"Name not entered")}</b></td><td>${n}/7</td><td class="num">${total(r).toFixed(2)}</td><td class="num"><b>${a.toFixed(2)}</b></td><td><span class="status ${provisional?"":"done"}">${provisional?"Photo estimate · provisional":"Judge scores"}</span></td><td><button class="danger" data-delete="${esc(r.country)}">DELETE</button></td></tr>`;
+ });
+ $("rankingRows").innerHTML=htmlRows||'<tr><td colspan="8">No candidates have saved scores or photo estimates yet.</td></tr>';
+ $("rankCount").textContent=ranked.length+" ranked";
+ const top=ranked.slice(0,3);
+ $("topThree").innerHTML=top.length?`<div class="tablewrap"><table><thead><tr><th>Top Position</th><th>Country</th><th>Candidate</th><th>Score / 700</th><th>Average / 100</th><th>Judges</th></tr></thead><tbody>${top.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.country)}</td><td>${esc(r.name||"Name not entered")}</td><td class="num">${total(r).toFixed(2)}</td><td class="num">${avg(r).toFixed(2)}</td><td>${judgeCount(r)}/7</td></tr>`).join("")}</tbody></table></div>`:'<p class="hint">Upload a candidate photo or save a judge score to display the ranking.</p>';
+}
+function renderRecords(){
+ const rows=Object.values(db.records).filter(r=>r.name||Object.keys(r.scores||{}).length||r.photoKey||Array.isArray(r.photoEstimate));
+ $("recordRows").innerHTML=rows.map(r=>`<tr><td>${esc(r.country)}</td><td>${esc(r.name||"—")}</td><td class="num">${avg(r)===null?"—":total(r).toFixed(2)}</td><td class="num">${avg(r)===null?"—":avg(r).toFixed(2)}</td><td>${judgeCount(r)}/7</td><td>${r.photoKey?"Saved":"—"}</td><td><button class="secondary" data-edit="${esc(r.country)}">OPEN</button></td></tr>`).join("")||'<tr><td colspan="7">No saved entries yet.</td></tr>';
+}
+function renderCandidateAverage(){const r=db.records[$("scoreCandidate").value];const a=r?avg(r):null;$("candidateResult").textContent=a===null?"—":a.toFixed(2)+" / 100";$("candidateTotal").textContent=a===null?"—":total(r).toFixed(2)+" / 700";}
+function updateJudgeScore(judge){
+ const vals=CRITERIA.map((c,i)=>Number($("score_"+JUDGES.indexOf(judge)+"_"+i).value||0));
+ $("result_"+JUDGES.indexOf(judge)).textContent=scoreOf(vals).toFixed(2)+" / 100";
+}
+function populate(){
+ $("country").innerHTML=COUNTRIES.map(c=>`<option>${esc(c)}</option>`).join("");
+ $("scoreCandidate").innerHTML=COUNTRIES.map(c=>`<option>${esc(c)}</option>`).join("");
+ $("judgeList").innerHTML=JUDGES.map((j,i)=>`<tr><td>${esc(j)}</td><td>Judge ${i+1} · Separate scorecard</td></tr>`).join("");
+ $("criteriaList").innerHTML=CRITERIA.map(c=>`<tr><td>${esc(c[0])}</td><td class="num">${c[1]}%</td></tr>`).join("");
+ $("judgePanels").innerHTML=JUDGES.map((j,ji)=>`<div class="judge-card"><h3>Judge ${ji+1} — ${esc(j)}</h3><div class="tablewrap"><table><thead><tr><th>Scoring Criterion</th><th>Weight</th><th>Score (0–100)</th></tr></thead><tbody>${CRITERIA.map((c,ci)=>`<tr><td>${esc(c[0])}</td><td>${c[1]}%</td><td><input type="number" id="score_${ji}_${ci}" min="0" max="100" step="0.1" value="0" inputmode="decimal" aria-label="${esc(j)} — ${esc(c[0])}"></td></tr>`).join("")}<tr><th colspan="2">Weighted Score</th><td><strong id="result_${ji}">0.00 / 100</strong></td></tr><tr><th colspan="2">Submission Status</th><td><span id="status_${ji}" class="status">Not saved</span></td></tr></tbody></table></div><p class="hint">Draft estimates until edited · edits auto-save</p></div>`).join("");
+}
+function loadCandidate(){const r=rec();$("candidateName").value=r.name||"";currentPhoto=null;rotation=0;$("preview").style.display="none";$("preview").src="";$("photoFile").value="";$("photoStatus").textContent=r.photoKey?"Saved photo available. Use VIEW PHOTO to inspect it.":"Upload a photo to preview and save it automatically.";renderAll();}
+function loadScoreCandidate(){
+ const r=db.records[$("scoreCandidate").value];
+ JUDGES.forEach((j,ji)=>{
+  const vals=r.scores?.[j]||(Array.isArray(r.photoEstimate)?r.photoEstimate:["","","","",""]);
+  CRITERIA.forEach((c,ci)=>$("score_"+ji+"_"+ci).value=vals[ci]??"");
+  updateJudgeScore(j);
+  const st=$("status_"+ji);
+  st.textContent=r.scores?.[j]?"Saved":(Array.isArray(r.photoEstimate)?"Photo estimate · not submitted":"Not saved");
+  st.classList.toggle("done",!!r.scores?.[j]);
+ });
+ renderCandidateAverage();
+}
+function estimatePhotoScores(blob){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(blob),im=new Image();
+  im.onload=()=>{
+   const c=document.createElement("canvas"),ctx=c.getContext("2d");
+   const scale=Math.min(1,160/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));ctx.drawImage(im,0,0,c.width,c.height);
+   const d=ctx.getImageData(0,0,c.width,c.height).data;let lum=0,lum2=0,sat=0,n=0;
+   for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,l=.2126*r+.7152*g+.0722*b;lum+=l;lum2+=l*l;sat+=Math.max(r,g,b)-Math.min(r,g,b);n++;}
+   URL.revokeObjectURL(url);const mean=lum/n,sd=Math.sqrt(Math.max(0,lum2/n-mean*mean)),saturation=sat/n;
+   const quality=Math.max(0,Math.min(1,(Math.min(im.width,im.height)/900)*.45+sd*.8+Math.max(0,1-Math.abs(mean-.52)*1.6)*.25));
+   const base=Math.round(45+quality*20);
+   // This is a transparent image-quality heuristic, not an assessment of gown merit or the candidate.
+   resolve([base,base,base,Math.round(45+saturation*12),50]);
+  };im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not estimate this photo."));};im.src=url;
+ });
+}
+function showPhotoEstimates(scores){
+ const r=db.records[$("scoreCandidate").value];
+ if(!r)return;
+ r.photoEstimate=scores.slice();save();
+ JUDGES.forEach((j,ji)=>{
+  if(r.scores?.[j])return; // Never overwrite a judge's saved scorecard.
+  CRITERIA.forEach((c,ci)=>$("score_"+ji+"_"+ci).value=scores[ci]);
+  updateJudgeScore(j);const st=$("status_"+ji);st.textContent="Photo estimate · not submitted";st.classList.remove("done");
+ });
+ $("autoStatus").textContent="Photo estimate saved and included provisionally in ranking. Judges' saved scorecards remain unchanged.";
+}
+async function setImage(file){if(!file)return;return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const canvas=$("canvas"),ctx=canvas.getContext("2d");const swap=rotation%180!==0;canvas.width=swap?im.height:im.width;canvas.height=swap?im.width:im.height;ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rotation*Math.PI/180);ctx.drawImage(im,-im.width/2,-im.height/2);canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob){reject(new Error("The photo could not be processed."));return;}currentPhoto=blob;$("preview").src=URL.createObjectURL(blob);$("preview").style.display="block";resolve(blob);},"image/jpeg",.92);};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("The uploaded photo could not be read."));};im.src=url;});}
+async function persistCurrentPhoto(){if(!currentPhoto)return;const country=$("country").value,key="photo_"+country.replace(/[^a-z0-9]/gi,"_");await putPhoto(key,currentPhoto);const r=db.records[country];r.photoKey=key;save();$("photoStatus").textContent="Photo saved automatically. Use VIEW PHOTO to inspect the full image.";}
+async function rotate(deg){if(!currentPhoto){$("photoStatus").textContent="Upload a photo first.";return;}rotation=(rotation+deg+360)%360;const url=URL.createObjectURL(currentPhoto);const im=new Image();im.onload=()=>{const c=$("canvas"),x=c.getContext("2d");const sw=rotation%180!==0;c.width=sw?im.height:im.width;c.height=sw?im.width:im.height;x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(im,-im.width/2,-im.height/2);c.toBlob(async b=>{URL.revokeObjectURL(url);if(!b)return;currentPhoto=b;$("preview").src=URL.createObjectURL(b);await persistCurrentPhoto();},"image/jpeg",.92);};im.src=url;}
+async function saveCandidate(){const r=rec();r.name=$("candidateName").value.trim();save();}
+function submitJudgeScore(ji){
+ const country=$("scoreCandidate").value,j=JUDGES[ji],r=db.records[country];
+ const vals=CRITERIA.map((c,i)=>Number($("score_"+ji+"_"+i).value));
+ if(vals.some(v=>!Number.isFinite(v)||v<0||v>100)){return;}
+ r.scores ||= {};r.scores[j]=vals;save();
+ const st=$("status_"+ji);st.textContent="Saved automatically";st.classList.add("done");
+ renderCandidateAverage();
+}
+function clearJudgeScore(ji){
+ const r=db.records[$("scoreCandidate").value],j=JUDGES[ji];
+ if(!r)return;
+ delete (r.scores||{})[j];save();loadScoreCandidate();
+}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportCSV(){
+ const headers=["Country","Candidate","Score","Average","Judge Submissions","Final Rank","Status"];
+ const sorted=Object.values(db.records).filter(r=>r.name||judgeCount(r)||r.photoKey||Array.isArray(r.photoEstimate)).sort((a,b)=>(avg(b)??-1)-(avg(a)??-1));
+ let rank=0,last=null;
+ const lines=[headers];
+ sorted.forEach((r,i)=>{
+  const a=avg(r),score=a===null?"":total(r).toFixed(2);
+  if(a!==null){if(last===null||Math.abs(a-last)>1e-7)rank=i+1;last=a;}
+  lines.push([r.country,r.name||"",score,a===null?"":a.toFixed(2),judgeCount(r),a===null?"":rank,judgeCount(r)===0&&Array.isArray(r.photoEstimate)?"Provisional photo estimate":"Judge scores"]);
+ });
+ const csv=lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ download("GownVision_Version_9_Saved_Records.csv","\ufeff"+csv,"text/csv;charset=utf-8");
+}
+function initTabs(){$$(".tab").forEach(b=>b.addEventListener("click",()=>{$$(".tab").forEach(x=>x.classList.toggle("active",x===b));$$(".tabpage").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.tab));}));}
+function $$(s){return [...document.querySelectorAll(s)];}
+$("country").addEventListener("change",loadCandidate);$("scoreCandidate").addEventListener("change",loadScoreCandidate);
+$("judgePanels").addEventListener("input",e=>{
+ const m=e.target.id.match(/^score_(\d+)_(\d+)$/);
+ if(m){const ji=Number(m[1]);updateJudgeScore(JUDGES[ji]);const fields=CRITERIA.map((c,i)=>$("score_"+ji+"_"+i).value);if(fields.every(v=>v.trim()!==""))submitJudgeScore(ji);}
+});
+$("photoFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{await setImage(file);await persistCurrentPhoto();$("scoreCandidate").value=$("country").value;loadScoreCandidate();const estimates=await estimatePhotoScores(currentPhoto);showPhotoEstimates(estimates);}
+ catch(err){$("photoStatus").textContent=err.message||"Photo could not be saved.";}
+});
+$("left").onclick=()=>rotate(-90);$("right").onclick=()=>rotate(90);
+$("viewPhoto").onclick=async()=>{const r=rec();let blob=currentPhoto;if(!blob&&r.photoKey)blob=await getPhoto(r.photoKey);if(!blob){$("photoStatus").textContent="Upload a photo first.";return;}const url=URL.createObjectURL(blob);$("fullPhoto").src=url;$("photoDialog").showModal();};
+$("closePhoto").onclick=()=>{$("photoDialog").close();$("fullPhoto").src="";};
+$("photoDialog").addEventListener("click",e=>{if(e.target===$("photoDialog"))$("photoDialog").close();});
+$("candidateName").addEventListener("input",saveCandidate);
+$("csv").onclick=exportCSV;
+$("rankSearch").addEventListener("input",renderRanking);
+$("rankingRows").addEventListener("click",async e=>{const b=e.target.closest("[data-delete]");if(!b)return;const country=b.dataset.delete;const r=db.records[country];if(!r)return;if(!confirm(`Delete ${r.name||country} and its saved scores/photo from this device?`))return;await deletePhoto(r.photoKey);delete db.records[country];save();if($("country").value===country){$("country").value=COUNTRIES.find(c=>db.records[c])||COUNTRIES[0];loadCandidate();}if($("scoreCandidate").value===country){$("scoreCandidate").value=COUNTRIES.find(c=>db.records[c])||COUNTRIES[0];loadScoreCandidate();}renderAll();});
+$("recordRows").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(!b)return;$("country").value=b.dataset.edit;loadCandidate();$(".tab[data-tab=scoring]").click();});
+load();populate();initTabs();loadCandidate();loadScoreCandidate();renderAll();
+
+</script>
+</body></html>
