@@ -1,0 +1,7 @@
+{
+  "appId": "com.missambassador.pageant",
+  "appName": "MISS AMBASSADOR",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": { "androidScheme": "https" }
+}
